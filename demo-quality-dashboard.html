@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Control Dashboard - Demo | Practical Portal Company</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .demo-banner {
+            background: linear-gradient(135deg, #8B0000 0%, #a61010 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-banner a {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #8B0000;
+        }
+
+        .date-range {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .date-range input {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid;
+        }
+
+        .stat-card.green { border-left-color: #10b981; }
+        .stat-card.red { border-left-color: #ef4444; }
+        .stat-card.blue { border-left-color: #3b82f6; }
+        .stat-card.orange { border-left-color: #f97316; }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive { color: #10b981; }
+        .stat-change.negative { color: #ef4444; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 1rem;
+            color: #1a1a1a;
+            font-size: 1.125rem;
+        }
+
+        .ncr-table {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        .ncr-table h3 {
+            margin-bottom: 1rem;
+            color: #1a1a1a;
+            font-size: 1.125rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-open { background: #fef3c7; color: #92400e; }
+        .status-investigating { background: #dbeafe; color: #1e40af; }
+        .status-closed { background: #d1fae5; color: #065f46; }
+
+        .priority-high { color: #ef4444; font-weight: 600; }
+        .priority-medium { color: #f97316; font-weight: 600; }
+        .priority-low { color: #10b981; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        🎯 DEMO PORTAL - This is a working example | <a href="mailto:practicalportalcompany@gmail.com">Want this for your business?</a>
+    </div>
+
+    <header class="header">
+        <div class="logo">📊 Quality Control Dashboard</div>
+        <div class="date-range">
+            <label style="font-size: 0.875rem; color: #6b7280;">Period:</label>
+            <input type="date" value="2024-01-01">
+            <span style="color: #6b7280;">to</span>
+            <input type="date" value="2024-12-31">
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card green">
+                <div class="stat-label">Quality Rate</div>
+                <div class="stat-value">97.8%</div>
+                <div class="stat-change positive">↑ 1.2% vs last month</div>
+            </div>
+
+            <div class="stat-card red">
+                <div class="stat-label">Total Defects</div>
+                <div class="stat-value">127</div>
+                <div class="stat-change negative">↑ 8 vs last month</div>
+            </div>
+
+            <div class="stat-card blue">
+                <div class="stat-label">Active NCRs</div>
+                <div class="stat-value">14</div>
+                <div class="stat-change positive">↓ 3 vs last month</div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-label">First Pass Yield</div>
+                <div class="stat-value">94.2%</div>
+                <div class="stat-change positive">↑ 0.8% vs last month</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Defects by Category</h3>
+                <canvas id="defectCategoryChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Quality Trend (Last 6 Months)</h3>
+                <canvas id="qualityTrendChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Defects by Supplier</h3>
+                <canvas id="supplierChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>NCR Resolution Time</h3>
+                <canvas id="resolutionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="ncr-table">
+            <h3>Recent Non-Conformance Reports</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>NCR ID</th>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Issue</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>NCR-2024-089</strong></td>
+                        <td>22 Dec 2024</td>
+                        <td>Component A-127</td>
+                        <td>Dimensional variance</td>
+                        <td><span class="priority-high">High</span></td>
+                        <td><span class="status-badge status-investigating">Investigating</span></td>
+                        <td>John Smith</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NCR-2024-088</strong></td>
+                        <td>21 Dec 2024</td>
+                        <td>Assembly B-453</td>
+                        <td>Missing fastener</td>
+                        <td><span class="priority-medium">Medium</span></td>
+                        <td><span class="status-badge status-open">Open</span></td>
+                        <td>Sarah Jones</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NCR-2024-087</strong></td>
+                        <td>20 Dec 2024</td>
+                        <td>Part C-892</td>
+                        <td>Surface finish defect</td>
+                        <td><span class="priority-low">Low</span></td>
+                        <td><span class="status-badge status-closed">Closed</span></td>
+                        <td>Mike Wilson</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NCR-2024-086</strong></td>
+                        <td>19 Dec 2024</td>
+                        <td>Component A-127</td>
+                        <td>Incorrect labeling</td>
+                        <td><span class="priority-medium">Medium</span></td>
+                        <td><span class="status-badge status-closed">Closed</span></td>
+                        <td>John Smith</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NCR-2024-085</strong></td>
+                        <td>18 Dec 2024</td>
+                        <td>Assembly D-221</td>
+                        <td>Weld quality issue</td>
+                        <td><span class="priority-high">High</span></td>
+                        <td><span class="status-badge status-investigating">Investigating</span></td>
+                        <td>Sarah Jones</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Defects by Category
+        const categoryCtx = document.getElementById('defectCategoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Dimensional', 'Visual', 'Functional', 'Material', 'Assembly'],
+                datasets: [{
+                    data: [35, 28, 22, 18, 24],
+                    backgroundColor: [
+                        '#ef4444',
+                        '#f97316',
+                        '#eab308',
+                        '#3b82f6',
+                        '#8b5cf6'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Quality Trend
+        const trendCtx = document.getElementById('qualityTrendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Quality Rate %',
+                    data: [95.2, 96.1, 96.8, 97.2, 96.6, 97.8],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 94,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        // Supplier Chart
+        const supplierCtx = document.getElementById('supplierChart').getContext('2d');
+        new Chart(supplierCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Supplier A', 'Supplier B', 'Supplier C', 'Supplier D', 'Supplier E'],
+                datasets: [{
+                    label: 'Defects',
+                    data: [42, 35, 28, 15, 7],
+                    backgroundColor: '#3b82f6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Resolution Time
+        const resolutionCtx = document.getElementById('resolutionChart').getContext('2d');
+        new Chart(resolutionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['0-2 days', '3-5 days', '6-10 days', '11-15 days', '15+ days'],
+                datasets: [{
+                    label: 'Number of NCRs',
+                    data: [18, 25, 12, 5, 2],
+                    backgroundColor: [
+                        '#10b981',
+                        '#eab308',
+                        '#f97316',
+                        '#ef4444',
+                        '#7f1d1d'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

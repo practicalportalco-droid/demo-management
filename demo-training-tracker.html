@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training & Certification Tracker - Demo | Practical Portal Company</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .demo-banner {
+            background: linear-gradient(135deg, #8B0000 0%, #a61010 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-banner a {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #8B0000;
+        }
+
+        .alert-summary {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .alert-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .alert-expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .alert-expiring {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .compliance-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .compliance-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .compliance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .compliance-card.excellent::before { background: #10b981; }
+        .compliance-card.good::before { background: #3b82f6; }
+        .compliance-card.warning::before { background: #f97316; }
+        .compliance-card.critical::before { background: #ef4444; }
+
+        .compliance-percentage {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .compliance-percentage.excellent { color: #10b981; }
+        .compliance-percentage.good { color: #3b82f6; }
+        .compliance-percentage.warning { color: #f97316; }
+        .compliance-percentage.critical { color: #ef4444; }
+
+        .compliance-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .compliance-details {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+
+        .certifications-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #fafafa;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .employee-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #8B0000;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .employee-details {
+            flex: 1;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 0.125rem;
+        }
+
+        .employee-role {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .cert-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .cert-valid { background: #d1fae5; color: #065f46; }
+        .cert-expiring { background: #fef3c7; color: #92400e; }
+        .cert-expired { background: #fee2e2; color: #991b1b; }
+
+        .date-display {
+            font-weight: 500;
+        }
+
+        .date-expired { color: #ef4444; }
+        .date-expiring { color: #f97316; }
+        .date-valid { color: #10b981; }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .icon-btn:hover {
+            background: #8B0000;
+            color: white;
+            border-color: #8B0000;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .certifications-table {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 800px;
+            }
+
+            .alert-summary {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        🎯 DEMO PORTAL - This is a working example | <a href="mailto:practicalportalcompany@gmail.com">Want this for your business?</a>
+    </div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">🎓 Training & Certification Tracker</div>
+            <div class="alert-summary">
+                <div class="alert-item">
+                    <div class="alert-number alert-expired">4</div>
+                    <span>Expired</span>
+                </div>
+                <div class="alert-item">
+                    <div class="alert-number alert-expiring">7</div>
+                    <span>Expiring Soon</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="compliance-overview">
+            <div class="compliance-card excellent">
+                <div class="compliance-percentage excellent">94%</div>
+                <div class="compliance-label">Overall Compliance</div>
+                <div class="compliance-details">
+                    47 of 50 certifications current
+                </div>
+            </div>
+
+            <div class="compliance-card good">
+                <div class="compliance-percentage good">89%</div>
+                <div class="compliance-label">Forklift Licenses</div>
+                <div class="compliance-details">
+                    17 of 19 engineers certified
+                </div>
+            </div>
+
+            <div class="compliance-card warning">
+                <div class="compliance-percentage warning">71%</div>
+                <div class="compliance-label">First Aid</div>
+                <div class="compliance-details">
+                    5 of 7 certifications current
+                </div>
+            </div>
+
+            <div class="compliance-card excellent">
+                <div class="compliance-percentage excellent">100%</div>
+                <div class="compliance-label">Health & Safety</div>
+                <div class="compliance-details">
+                    All 12 employees certified
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Search Employee</label>
+                    <div class="search-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-input" placeholder="Search by name or role...">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Certification Type</label>
+                    <select class="filter-select">
+                        <option>All Certifications</option>
+                        <option>Forklift License</option>
+                        <option>First Aid</option>
+                        <option>Health & Safety</option>
+                        <option>IPAF</option>
+                        <option>Manual Handling</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select">
+                        <option>All Status</option>
+                        <option>Valid</option>
+                        <option>Expiring Soon</option>
+                        <option>Expired</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Department</label>
+                    <select class="filter-select">
+                        <option>All Departments</option>
+                        <option>Engineering</option>
+                        <option>Operations</option>
+                        <option>Warehouse</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="certifications-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Certification</th>
+                        <th>Issue Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">JS</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">John Smith</div>
+                                    <div class="employee-role">Senior Engineer</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>Forklift License - Class 3</strong></td>
+                        <td>15 Jan 2024</td>
+                        <td><span class="date-valid">15 Jan 2027</span></td>
+                        <td><span class="cert-badge cert-valid">Valid</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Email">📧</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">MW</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">Mike Wilson</div>
+                                    <div class="employee-role">Engineer</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>First Aid at Work</strong></td>
+                        <td>12 Mar 2022</td>
+                        <td><span class="date-expiring">12 Mar 2025</span></td>
+                        <td><span class="cert-badge cert-expiring">Expiring Soon</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Renew">🔄</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">SJ</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">Sarah Jones</div>
+                                    <div class="employee-role">Operations Manager</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>IOSH Managing Safely</strong></td>
+                        <td>08 Sep 2021</td>
+                        <td><span class="date-expired">08 Sep 2024</span></td>
+                        <td><span class="cert-badge cert-expired">Expired</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Urgent Renew">⚠️</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">TP</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">Tom Parker</div>
+                                    <div class="employee-role">Engineer</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>IPAF Mobile Elevating Platform</strong></td>
+                        <td>22 Jun 2024</td>
+                        <td><span class="date-valid">22 Jun 2029</span></td>
+                        <td><span class="cert-badge cert-valid">Valid</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Email">📧</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">AL</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">Alex Lee</div>
+                                    <div class="employee-role">Warehouse Supervisor</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>Manual Handling</strong></td>
+                        <td>05 Nov 2024</td>
+                        <td><span class="date-valid">05 Nov 2027</span></td>
+                        <td><span class="cert-badge cert-valid">Valid</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Email">📧</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">RB</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">Rachel Brown</div>
+                                    <div class="employee-role">Engineer</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>Forklift License - Class 2</strong></td>
+                        <td>18 Feb 2024</td>
+                        <td><span class="date-expiring">18 Feb 2025</span></td>
+                        <td><span class="cert-badge cert-expiring">Expiring Soon</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Renew">🔄</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">DM</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">David Miller</div>
+                                    <div class="employee-role">Senior Engineer</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>Working at Height</strong></td>
+                        <td>30 Aug 2024</td>
+                        <td><span class="date-valid">30 Aug 2027</span></td>
+                        <td><span class="cert-badge cert-valid">Valid</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Email">📧</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">EW</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">Emma White</div>
+                                    <div class="employee-role">Operations Coordinator</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>Fire Safety Awareness</strong></td>
+                        <td>14 Oct 2023</td>
+                        <td><span class="date-expired">14 Oct 2024</span></td>
+                        <td><span class="cert-badge cert-expired">Expired</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" title="View Certificate">👁️</button>
+                                <button class="icon-btn" title="Download">⬇️</button>
+                                <button class="icon-btn" title="Urgent Renew">⚠️</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
